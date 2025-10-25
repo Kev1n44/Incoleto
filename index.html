@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incolect - Juego de Palabras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+        }
+
+        .active {
+            display: block;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .password-note {
+            font-size: 0.9rem;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .slot-machine {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot-display {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .slot-btn {
+            background-color: #FF5722;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .slot-btn:hover {
+            background-color: #E64A19;
+            transform: scale(1.05);
+        }
+
+        .slot-btn:active {
+            transform: scale(0.95);
+        }
+
+        .timer {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .brain-square-container {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            position: relative;
+            border: 3px solid rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .brain-image {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            object-fit: contain;
+            padding: 10px;
+        }
+
+        .brain-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(to top, #6A1B9A, #9C27B0);
+            transition: height 1s ease;
+            z-index: 0;
+        }
+
+        .round-info {
+            margin: 15px 0;
+            font-size: 1.2rem;
+        }
+
+        .definition-box {
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .definition-box h3 {
+            margin-bottom: 10px;
+            color: #6a11cb;
+        }
+
+        .definition-item {
+            margin-bottom: 10px;
+        }
+
+        .success-message {
+            background-color: rgba(76, 175, 80, 0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+
+        .progress-info {
+            margin: 10px 0;
+            font-size: 1rem;
+        }
+
+        .extra-points-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .slot-display {
+                font-size: 1.5rem;
+                height: 70px;
+            }
+            
+            .timer {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>INCOLETO</h1>
+        <p class="subtitle">Desafía tu "Inconsciente Colectivo"</p>
+        
+        <!-- Pantalla de contraseña -->
+        <div id="password-screen" class="screen active">
+            <h2>Acceso al Juego</h2>
+            <input type="password" id="password-input" placeholder="Ingresa la contraseña">
+            <button id="password-btn">Aceptar</button>
+            <p class="password-note">Pídele la contraseña al equipo del café</p>
+        </div>
+        
+        <!-- Pantalla de selección de jugadores -->
+        <div id="players-screen" class="screen">
+            <h2>Número de Jugadores</h2>
+            <select id="players-select">
+                <option value="2">2 Jugadores</option>
+                <option value="3">3 Jugadores</option>
+                <option value="4">4 Jugadores</option>
+                <option value="5">5 Jugadores</option>
+                <option value="6">6 Jugadores</option>
+                <option value="7">7 Jugadores</option>
+                <option value="8">8 Jugadores</option>
+                <option value="9">9 Jugadores</option>
+                <option value="10">10 Jugadores</option>
+            </select>
+            <button id="players-btn">Aceptar</button>
+        </div>
+        
+        <!-- Pantalla principal del juego -->
+        <div id="game-screen" class="screen">
+            <div class="round-info">Ronda: <span id="round-count">1</span></div>
+            
+            <!-- Máquina de palabras -->
+            <div class="slot-machine">
+                <h3>Palabra del Turno</h3>
+                <div class="slot-display" id="word-display">---</div>
+                <div class="slot-btn" id="word-btn">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="white">
+                        <path d="M13 5.41V21a1 1 0 0 1-2 0V5.41l-5.3 5.3a1 1 0 0 1-1.4-1.42l7-7a1 1 0 0 1 1.4 0l7 7a1 1 0 1 1-1.4 1.42L13 5.4z"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Máquina de preguntas -->
+            <div class="slot-machine">
+                <h3>Pregunta</h3>
+                <div class="slot-display" id="question-display">---</div>
+                <div class="slot-btn" id="question-btn">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="white">
+                        <path d="M13 5.41V21a1 1 0 0 1-2 0V5.41l-5.3 5.3a1 1 0 0 1-1.4-1.42l7-7a1 1 0 0 1 1.4 0l7 7a1 1 0 1 1-1.4 1.42L13 5.4z"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <button id="start-btn" disabled>Iniciar Turno</button>
+            
+            <div class="timer" id="timer">01:00</div>
+            
+            <div id="results-section" style="display: none;">
+                <input type="number" id="matches-input" placeholder="Número de coincidencias" min="0">
+                <button id="score-btn">Puntuar</button>
+                
+                <div class="progress-info" id="progress-info"></div>
+                
+                <div class="definition-box" id="definition-box" style="display: none;">
+                    <h3 id="current-word"></h3>
+                    <div class="definition-item"><strong>Qué es:</strong> <span id="definition-text"></span></div>
+                    <div class="definition-item"><strong>Cómo se ve:</strong> <span id="appearance-text"></span></div>
+                    <div class="definition-item"><strong>Dónde se usa:</strong> <span id="usage-text"></span></div>
+                    
+                    <div class="extra-points-section">
+                        <input type="number" id="definition-matches-input" placeholder="Coincidencia con definición (0-10)" min="0" max="10">
+                        <button id="extra-score-btn">Puntuar Extra</button>
+                        <div class="progress-info" id="extra-progress-info"></div>
+                    </div>
+                </div>
+                
+                <button id="next-round-btn">Siguiente Ronda</button>
+            </div>
+            
+            <div class="brain-square-container">
+                <div class="brain-fill" id="brain-fill" style="height: 0%;"></div>
+                <img src="cerebro.png" alt="Cerebro" class="brain-image">
+            </div>
+        </div>
+        
+        <!-- Pantalla de victoria -->
+        <div id="victory-screen" class="screen">
+            <div class="success-message">
+                <h2>¡Felicidades!</h2>
+                <p>Han completado el cerebro colectivo</p>
+            </div>
+            <button id="play-again-btn">Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos de palabras con sus definiciones
+        const palabras = [
+            { palabra: "Alfeñique", definicion: "Una persona muy flaca y débil.", apariencia: "Alguien tan delgado que parece que se lo lleva el viento.", uso: "Para describir a un amigo después de una enfermedad." },
+            { palabra: "Garambaina", definicion: "Un adorno muy exagerado y feo.", apariencia: "Un collar de plástico con piedras de muchos colores.", uso: "En una tienda de bisutería barata." },
+            { palabra: "Isagoge", definicion: "Una introducción a un tema complicado.", apariencia: "El primer capítulo de un libro de texto.", uso: "En la clase de una universidad." },
+            { palabra: "Bonhomía", definicion: "La cualidad de ser buena y amable persona.", apariencia: "La sonrisa de un abuelo.", uso: "Para hablar de un vecino muy querido." },
+            { palabra: "Dédalo", definicion: "Un lugar muy enredado, como un laberinto.", apariencia: "El plano del metro de una ciudad grande.", uso: "Para describir un trámite muy complicado." },
+            { palabra: "Égloga", definicion: "Un poema sobre pastores y naturaleza.", apariencia: "Una imagen de ovejas en un campo.", uso: "En un libro de poesía antigua." },
+            { palabra: "Fárrago", definicion: "Una mezcla desordenada de cosas.", apariencia: "Un cajón lleno de cables enredados.", uso: "Para describir un discurso sin orden." },
+            { palabra: "Gárrulo", definicion: "Alguien que habla y habla sin parar.", apariencia: "Una persona que no deja hablar a los demás.", uso: "En una reunión familiar con un pariente pesado." },
+            { palabra: "Jipiar", definicion: "Lloriquear o quejarse por todo.", apariencia: "Un niño haciendo berrinche.", uso: "En un parque cuando un niño no quiere irse." },
+            { palabra: "Ludibrio", definicion: "Alguien de quien todos se burlan.", apariencia: "El compañero de clase al que le gastan bromas.", uso: "En una serie de televisión sobre el colegio." },
+            { palabra: "Molicie", definicion: "Vida de mucho lujo y pereza.", apariencia: "Una persona en pijama todo el día en un sofá.", uso: "Para describir las vacaciones soñadas." },
+            { palabra: "Nefelibata", definicion: "Un soñador, una persona distraída.", apariencia: "Alguien que camina mirando las nubes.", uso: "Para describir a un artista o poeta." },
+            { palabra: "Otiar", definicion: "Holgazanear, no hacer nada.", apariencia: "Recostarse en una hamaca una tarde calurosa.", uso: "Un domingo perezoso en casa." },
+            { palabra: "Palingenesia", definicion: "Un renacimiento, empezar de nuevo.", apariencia: "El ave fénix saliendo de las cenizas.", uso: "Para hablar de cambiar de vida." },
+            { palabra: "Ristra", definicion: "Varias cosas unidas con un hilo o cuerda.", apariencia: "Los ajos o pimientos colgando en una cocina.", uso: "En una tienda de especias." },
+            { palabra: "Tiquismiquis", definicion: "Una persona muy quisquillosa con los detalles.", apariencia: "Alguien que revisa la comida grano por grano.", uso: "En un restaurante, quejándose de la comida." },
+            { palabra: "Uebos", definicion: "Necesidad u obligación (palabra antigua).", apariencia: "Un letrero que dice 'Prohibido el paso'.", uso: "En una novela histórica." },
+            { palabra: "Zagal", definicion: "Un chico joven, especialmente un pastor.", apariencia: "Un adolescente cuidando ovejas en el campo.", uso: "En un cuento tradicional." },
+            { palabra: "Barahúnda", definicion: "Un ruido fuerte y confuso de muchas personas.", apariencia: "El recreo de un colegio lleno de niños.", uso: "Para describir una protesta en la calle." },
+            { palabra: "Almáciga", definicion: "Una resina de árbol para hacer barniz.", apariencia: "Una gota de miel transparente y dura.", uso: "En el taller de un carpintero." },
+            { palabra: "Bateo", definicion: "Buscar oro en un río con un recipiente.", apariencia: "Una persona con una sartén en el agua.", uso: "En un documental sobre la fiebre del oro." },
+            { palabra: "Cierzo", definicion: "Un viento muy frío del norte.", apariencia: "Árboles inclinados por la fuerza del viento.", uso: "En el pronóstico del tiempo de esa zona." },
+            { palabra: "Doxografía", definicion: "Un libro que recoge opiniones de filósofos.", apariencia: "Un listado de frases célebres.", uso: "En una biblioteca universitaria." },
+            { palabra: "Escañuelo", definicion: "Un banquito pequeño de madera.", apariencia: "El banco de un niño en la escuela antigua.", uso: "En una cabaña en el campo." },
+            { palabra: "Filacteria", definicion: "Una cajita con textos religiosos que se ata.", apariencia: "Una pequeña caja de cuero en la frente.", uso: "En una ceremonia religiosa judía." },
+            { palabra: "Gárrgas", definicion: "Gafas o lentes (palabra en desuso).", apariencia: "Los anteojos redondos de un personaje histórico.", uso: "En una obra de teatro antigua." },
+            { palabra: "Hato", definicion: "Un conjunto de tus cosas personales.", apariencia: "Una mochila llena de ropa.", uso: "Para hablar de las posesiones de un viajero." },
+            { palabra: "Jofaina", definicion: "Un recipiente hondo para lavarse.", apariencia: "Una palangana grande de porcelana.", uso: "En una película de época." },
+            { palabra: "Lampo", definicion: "Un destello de luz muy breve.", apariencia: "El reflejo del sol en un espejo.", uso: "En una descripción de una noche estrellada." },
+            { palabra: "Mieses", definicion: "Los campos de trigo listos para cosechar.", apariencia: "Un mar dorado de espigas.", uso: "En una canción sobre el campo." },
+            { palabra: "Ñáñara", definicion: "Algo que no tiene valor (ej. 'no me importa un ñáñara').", apariencia: "Una moneda de chocolate.", uso: "Para expresar desinterés." },
+            { palabra: "Óbolo", definicion: "Una moneda antigua; una donación pequeña.", apariencia: "Una moneda de plata en un museo.", uso: "Para la colecta en una iglesia." },
+            { palabra: "Papialbillo", definicion: "La reputación o prestigio de una persona.", apariencia: "La opinión que los vecinos tienen de alguien.", uso: "En un pueblo, para hablar de alguien." },
+            { palabra: "Sayo", definicion: "Una prenda de vestir antigua y holgada.", apariencia: "Una túnica larga y sencilla.", uso: "En una obra de teatro del siglo XVII." },
+            { palabra: "Utrero", definicion: "Un animal joven que todavía mama.", apariencia: "Un ternero pegado a su madre.", uso: "En una granja o vaquería." },
+            { palabra: "Zagua", definicion: "Una chica joven del campo.", apariencia: "Una muchacha con un cántaro de agua.", uso: "En un poema antiguo." },
+            { palabra: "Zurcidor", definicion: "Una persona que remienda la ropa.", apariencia: "Una abuela cosiendo un calcetín.", uso: "En un taller de arreglos." },
+            { palabra: "Jerapellina", definicion: "Un lío o desorden de cosas.", apariencia: "Un closet después de un terremoto.", uso: "Para describir una habitación muy desordenada." },
+            { palabra: "Lobanillo", definicion: "Un bulto o protuberancia en un árbol o la piel.", apariencia: "Un nudo grande en la madera.", uso: "En la consulta del médico." },
+            { palabra: "Agibílibus", definicion: "Agilidad mental para resolver problemas.", apariencia: "Una persona que arregla todo con ingenio.", uso: "Para elogiar a alguien muy listo." },
+            { palabra: "Alcorque", definicion: "El hoyo alrededor de un árbol para el agua.", apariencia: "Un círculo de tierra alrededor del tronco.", uso: "En un manual de jardinería." },
+            { palabra: "Arrebol", definicion: "El color rojo del cielo al atardecer.", apariencia: "Las nubes teñidas de rosa y naranja.", uso: "En una descripción de un paisaje." },
+            { palabra: "Barbián", definicion: "Una persona con estilo y confianza.", apariencia: "Alguien bien vestido que entra a una fiesta.", uso: "En un comentario admirativo." },
+            { palabra: "Burdégano", definicion: "El cruce entre un caballo y una burra.", apariencia: "Un animal como un caballo con orejas largas.", uso: "En un libro sobre animales de granja." },
+            { palabra: "Cenaoscuras", definicion: "Una persona que va a cenar sin invitación.", apariencia: "Alguien que llega cuando ya están comiendo.", uso: "En una comedia de situaciones." },
+            { palabra: "Chundarata", definicion: "Una cosa de mala calidad que se rompe fácil.", apariencia: "Un juguete barato que se rompe al primer uso.", uso: "En un bazar de cosas muy baratas." },
+            { palabra: "Denodado", definicion: "Un esfuerzo muy grande y valiente.", apariencia: "Un deportista corriendo una maratón.", uso: "Para animar a alguien a no rendirse." },
+            { palabra: "Ebúrneo", definicion: "De color blanco marfil.", apariencia: "Los dientes muy blancos y perfectos.", uso: "En una descripción de una escultura." },
+            { palabra: "Falcado", definicion: "Que tiene forma de media luna.", apariencia: "Una uña muy curva.", uso: "En una revista de belleza." },
+            { palabra: "Faramalla", definicion: "Palabrería para engañar a alguien.", apariencia: "Un vendedor de crecepelos milagroso.", uso: "En una advertencia sobre estafas." }
+        ];
+
+        // Preguntas disponibles
+        const preguntas = [
+            "¿Qué es?",
+            "¿Cómo se ve?",
+            "¿Dónde lo usaría?"
+        ];
+
+        // Tabla de puntuaciones según número de jugadores y coincidencias
+        const scoringTable = {
+            2: { 0: 0, 2: 20 },
+            3: { 0: 0, 2: 10, 3: 20 },
+            4: { 0: 0, 2: 9, 3: 10, 4: 20 },
+            5: { 0: 0, 2: 8, 3: 9, 4: 10, 5: 20 },
+            6: { 0: 0, 2: 7, 3: 8, 4: 9, 5: 10, 6: 20 },
+            7: { 0: 0, 2: 6, 3: 7, 4: 8, 5: 9, 6: 10, 7: 20 },
+            8: { 0: 0, 2: 5, 3: 6, 4: 7, 5: 8, 6: 9, 7: 10, 8: 20 },
+            9: { 0: 0, 2: 4, 3: 5, 4: 6, 5: 7, 6: 8, 7: 9, 8: 10, 9: 20 },
+            10: { 0: 0, 2: 4, 3: 5, 4: 6, 5: 7, 6: 8, 7: 9, 8: 10, 9: 15, 10: 20 }
+        };
+
+        // Variables del juego
+        let currentScreen = "password";
+        let playersCount = 0;
+        let currentRound = 1;
+        let brainProgress = 0;
+        let usedWords = [];
+        let currentWord = null;
+        let currentQuestion = null;
+        let timerInterval = null;
+        let timeLeft = 60;
+
+        // Elementos del DOM
+        const passwordScreen = document.getElementById('password-screen');
+        const playersScreen = document.getElementById('players-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const victoryScreen = document.getElementById('victory-screen');
+        
+        const passwordInput = document.getElementById('password-input');
+        const passwordBtn = document.getElementById('password-btn');
+        
+        const playersSelect = document.getElementById('players-select');
+        const playersBtn = document.getElementById('players-btn');
+        
+        const wordDisplay = document.getElementById('word-display');
+        const wordBtn = document.getElementById('word-btn');
+        const questionDisplay = document.getElementById('question-display');
+        const questionBtn = document.getElementById('question-btn');
+        const startBtn = document.getElementById('start-btn');
+        const timerDisplay = document.getElementById('timer');
+        const resultsSection = document.getElementById('results-section');
+        const matchesInput = document.getElementById('matches-input');
+        const scoreBtn = document.getElementById('score-btn');
+        const progressInfo = document.getElementById('progress-info');
+        const definitionBox = document.getElementById('definition-box');
+        const currentWordElement = document.getElementById('current-word');
+        const definitionText = document.getElementById('definition-text');
+        const appearanceText = document.getElementById('appearance-text');
+        const usageText = document.getElementById('usage-text');
+        const definitionMatchesInput = document.getElementById('definition-matches-input');
+        const extraScoreBtn = document.getElementById('extra-score-btn');
+        const extraProgressInfo = document.getElementById('extra-progress-info');
+        const nextRoundBtn = document.getElementById('next-round-btn');
+        const brainFill = document.getElementById('brain-fill');
+        const roundCount = document.getElementById('round-count');
+        const playAgainBtn = document.getElementById('play-again-btn');
+
+        // Event Listeners
+        passwordBtn.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkPassword();
+        });
+        
+        playersBtn.addEventListener('click', setPlayers);
+        
+        wordBtn.addEventListener('click', spinWord);
+        questionBtn.addEventListener('click', spinQuestion);
+        startBtn.addEventListener('click', startTimer);
+        scoreBtn.addEventListener('click', scoreRound);
+        extraScoreBtn.addEventListener('click', scoreExtraPoints);
+        nextRoundBtn.addEventListener('click', nextRound);
+        playAgainBtn.addEventListener('click', resetGame);
+
+        // Funciones del juego
+        function checkPassword() {
+            if (passwordInput.value === "gogocake4") {
+                showScreen('players');
+            } else {
+                alert("Contraseña incorrecta. Pídele la contraseña al equipo del café.");
+            }
+        }
+
+        function setPlayers() {
+            playersCount = parseInt(playersSelect.value);
+            // Actualizar el valor máximo del input de coincidencias
+            matchesInput.setAttribute('max', playersCount);
+            showScreen('game');
+            resetRound();
+        }
+
+        function showScreen(screenName) {
+            // Ocultar todas las pantallas
+            passwordScreen.classList.remove('active');
+            playersScreen.classList.remove('active');
+            gameScreen.classList.remove('active');
+            victoryScreen.classList.remove('active');
+            
+            // Mostrar la pantalla solicitada
+            switch(screenName) {
+                case 'password':
+                    passwordScreen.classList.add('active');
+                    break;
+                case 'players':
+                    playersScreen.classList.add('active');
+                    break;
+                case 'game':
+                    gameScreen.classList.add('active');
+                    break;
+                case 'victory':
+                    victoryScreen.classList.add('active');
+                    break;
+            }
+            
+            currentScreen = screenName;
+        }
+
+        function spinWord() {
+            // Deshabilitar el botón durante la animación
+            wordBtn.style.pointerEvents = 'none';
+            
+            // Duración de la animación en ms
+            const duration = 2000;
+            const startTime = Date.now();
+            
+            // Función de animación
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Seleccionar una palabra aleatoria (puede repetirse durante la animación)
+                const randomIndex = Math.floor(Math.random() * palabras.length);
+                wordDisplay.textContent = palabras[randomIndex].palabra;
+                
+                if (progress < 1) {
+                    // Continuar la animación
+                    requestAnimationFrame(animate);
+                } else {
+                    // Finalizar la animación con una palabra no usada
+                    let availableWords = palabras.filter(p => !usedWords.includes(p.palabra));
+                    
+                    if (availableWords.length === 0) {
+                        // Si no hay palabras disponibles, reiniciar la lista
+                        usedWords = [];
+                        availableWords = palabras;
+                    }
+                    
+                    const finalIndex = Math.floor(Math.random() * availableWords.length);
+                    currentWord = availableWords[finalIndex];
+                    wordDisplay.textContent = currentWord.palabra;
+                    usedWords.push(currentWord.palabra);
+                    
+                    // Habilitar el botón nuevamente
+                    wordBtn.style.pointerEvents = 'auto';
+                    
+                    // Verificar si podemos habilitar el botón de inicio
+                    checkStartButton();
+                }
+            }
+            
+            // Iniciar la animación
+            animate();
+        }
+
+        function spinQuestion() {
+            // Deshabilitar el botón durante la animación
+            questionBtn.style.pointerEvents = 'none';
+            
+            // Duración de la animación en ms
+            const duration = 1500;
+            const startTime = Date.now();
+            
+            // Función de animación
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Seleccionar una pregunta aleatoria
+                const randomIndex = Math.floor(Math.random() * preguntas.length);
+                questionDisplay.textContent = preguntas[randomIndex];
+                
+                if (progress < 1) {
+                    // Continuar la animación
+                    requestAnimationFrame(animate);
+                } else {
+                    // Finalizar la animación con una pregunta aleatoria
+                    const finalIndex = Math.floor(Math.random() * preguntas.length);
+                    currentQuestion = preguntas[finalIndex];
+                    questionDisplay.textContent = currentQuestion;
+                    
+                    // Habilitar el botón nuevamente
+                    questionBtn.style.pointerEvents = 'auto';
+                    
+                    // Verificar si podemos habilitar el botón de inicio
+                    checkStartButton();
+                }
+            }
+            
+            // Iniciar la animación
+            animate();
+        }
+
+        function checkStartButton() {
+            if (currentWord && currentQuestion) {
+                startBtn.disabled = false;
+            } else {
+                startBtn.disabled = true;
+            }
+        }
+
+        function startTimer() {
+            // Ocultar elementos de inicio y mostrar elementos de resultados
+            startBtn.style.display = 'none';
+            resultsSection.style.display = 'block';
+            
+            // Iniciar el temporizador
+            timeLeft = 60;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = "00:00";
+                    alert("¡Tiempo terminado!");
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function scoreRound() {
+            const matches = parseInt(matchesInput.value);
+            
+            if (isNaN(matches) || matches < 0 || matches > playersCount) {
+                alert(`Por favor ingresa un número válido de coincidencias (0-${playersCount}).`);
+                return;
+            }
+            
+            // Obtener el incremento del cerebro según la tabla de puntuaciones
+            const brainIncrement = scoringTable[playersCount][matches];
+            
+            // Aplicar el incremento
+            brainProgress += brainIncrement;
+            
+            // Mostrar información del progreso
+            progressInfo.textContent = `Coincidencias: ${matches} | Cerebro: +${brainIncrement}%`;
+            
+            // Actualizar la visualización del cerebro
+            updateBrainDisplay();
+            
+            // Mostrar la definición
+            currentWordElement.textContent = currentWord.palabra;
+            definitionText.textContent = currentWord.definicion;
+            appearanceText.textContent = currentWord.apariencia;
+            usageText.textContent = currentWord.uso;
+            definitionBox.style.display = 'block';
+            
+            // Verificar si el juego ha terminado
+            if (brainProgress >= 100) {
+                brainProgress = 100;
+                updateBrainDisplay();
+                
+                setTimeout(() => {
+                    showScreen('victory');
+                }, 1500);
+            }
+        }
+
+        function scoreExtraPoints() {
+            const definitionMatches = parseInt(definitionMatchesInput.value);
+            
+            if (isNaN(definitionMatches) || definitionMatches < 0 || definitionMatches > 10) {
+                alert("Por favor ingresa un número válido de coincidencias con definición (0-10).");
+                return;
+            }
+            
+            // Calcular puntos extra (2% por cada coincidencia)
+            const extraPoints = definitionMatches * 2;
+            
+            // Aplicar los puntos extra
+            brainProgress += extraPoints;
+            
+            // Mostrar información del progreso extra
+            extraProgressInfo.textContent = `Coincidencias con definición: ${definitionMatches} | Cerebro extra: +${extraPoints}%`;
+            
+            // Actualizar la visualización del cerebro
+            updateBrainDisplay();
+            
+            // Verificar si el juego ha terminado
+            if (brainProgress >= 100) {
+                brainProgress = 100;
+                updateBrainDisplay();
+                
+                setTimeout(() => {
+                    showScreen('victory');
+                }, 1500);
+            }
+        }
+
+        function updateBrainDisplay() {
+            brainFill.style.height = `${brainProgress}%`;
+        }
+
+        function nextRound() {
+            currentRound++;
+            roundCount.textContent = currentRound;
+            resetRound();
+        }
+
+        function resetRound() {
+            // Limpiar selecciones actuales
+            currentWord = null;
+            currentQuestion = null;
+            wordDisplay.textContent = "---";
+            questionDisplay.textContent = "---";
+            
+            // Restablecer la interfaz
+            startBtn.disabled = true;
+            startBtn.style.display = 'block';
+            resultsSection.style.display = 'none';
+            definitionBox.style.display = 'none';
+            progressInfo.textContent = '';
+            extraProgressInfo.textContent = '';
+            matchesInput.value = "";
+            definitionMatchesInput.value = "";
+            
+            // Detener el temporizador si está corriendo
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            // Restablecer el temporizador
+            timeLeft = 60;
+            timerDisplay.textContent = "01:00";
+        }
+
+        function resetGame() {
+            // Restablecer todas las variables del juego
+            currentRound = 1;
+            brainProgress = 0;
+            usedWords = [];
+            
+            // Actualizar la visualización
+            roundCount.textContent = currentRound;
+            updateBrainDisplay();
+            
+            // Volver a la pantalla de selección de jugadores
+            showScreen('players');
+        }
+    </script>
+</body>
+</html>
